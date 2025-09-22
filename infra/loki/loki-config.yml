@@ -1,0 +1,65 @@
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  grpc_listen_port: 9095
+
+common:
+  # Single-binary, embedded ring (no Consul)
+  ring:
+    kvstore:
+      store: memberlist
+  # Ephemeral filesystem locations (Railway-friendly)
+  path_prefix: /tmp/loki
+  storage:
+    filesystem:
+      chunks_directory: /tmp/loki/chunks
+      rules_directory: /tmp/loki/rules
+  replication_factor: 1
+
+# Memberlist config for the embedded ring
+memberlist:
+  # For a single instance, this can be empty or 127.0.0.1.
+  # Leaving it empty avoids needless connect loops.
+  join_members: []
+
+ingester:
+  # WAL must be writable; keep under /tmp
+  wal:
+    dir: /tmp/loki/wal
+  lifecycler:
+    ring:
+      kvstore:
+        store: memberlist
+      replication_factor: 1
+
+schema_config:
+  configs:
+    - from: 2025-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+table_manager:
+  retention_deletes_enabled: true
+  retention_period: 24h
+
+ruler:
+  storage:
+    type: local
+    local:
+      directory: /tmp/loki/rules
+  rule_path: /tmp/loki/rules-temp
+  ring:
+    kvstore:
+      store: memberlist
+
+# Optional: small embedded cache to keep queries snappy
+query_range:
+  results_cache:
+    cache:
+      embedded_cache:
+        enabled: true
