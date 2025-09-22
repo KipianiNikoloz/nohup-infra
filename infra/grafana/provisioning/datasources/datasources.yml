@@ -4,13 +4,13 @@ datasources:
   - name: Prometheus
     type: prometheus
     access: proxy
-    url: https://prometheus-niko.up.railway.app
+    url: ${PROMETHEUS_INTERNAL_URL}
     isDefault: true
 
   - name: Loki
     type: loki
     access: proxy
-    url: https://loki-niko.up.railway.app
+    url: ${LOKI_INTERNAL_URL}
 
   - name: Postgres
     type: postgres
